@@ -55,9 +55,8 @@ export default function SettingContent({
 
 		if (!user) return;
 
-		await axios.post("/api/checkout/subscription/cancel", {
-			userId: user.id,
-		});
+		const { data: session } = await supabase.auth.getSession();
+		await axios.post("/api/checkout/subscription/cancel", {}, { headers: { Authorization: `Bearer ${session.session?.access_token}` } });
 
 		window.location.reload();
 	};
