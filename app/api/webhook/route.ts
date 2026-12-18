@@ -1,5 +1,12 @@
 import Stripe from "stripe";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
+
+function getAdmin() {
+ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if (!url || !key) throw new Error("Missing Supabase server configuration");
+ return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
 
 function getStripe() {
 	const key = process.env.STRIPE_SECRET_KEY;
@@ -9,6 +16,7 @@ function getStripe() {
 
 export async function POST(req: Request) {
 	const stripe = getStripe();
+	const supabase = getAdmin();
 
 	const body = await req.text();
 	const sig = req.headers.get("stripe-signature");
@@ -51,7 +59,7 @@ export async function POST(req: Request) {
 					.update({
 						plan: "premium",
 						subscription_status: subscription.status,
-						subscription_end: new Date(periodEnd * 1000),
+						subscription_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
 
 						stripe_customer_id: session.customer as string,
 						stripe_subscription_id: subscription.id,
@@ -96,7 +104,7 @@ export async function POST(req: Request) {
 				.from("profiles")
 				.update({
 					subscription_status: subscription.status,
-					subscription_end: new Date(periodEnd * 1000),
+					subscription_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
 				})
 				.eq("stripe_customer_id", customerId);
 		}
