@@ -46,10 +46,8 @@ export default function PremiumPage() {
 
 		if (!user) return;
 
-		const res = await axios.post("/api/checkout/subscription", {
-			priceId: "price_1TPiV6FxZOM1YYzW6I0b2P8O",
-			userId: user.id,
-		});
+		const { data: session } = await supabase.auth.getSession();
+		const res = await axios.post("/api/checkout/subscription", {}, { headers: { Authorization: `Bearer ${session.session?.access_token}` } });
 
 		if (res.data.url) {
 			window.location.href = res.data.url;
@@ -63,10 +61,8 @@ export default function PremiumPage() {
 
 		if (!user) return;
 
-		const res = await axios.post("/api/checkout/payment", {
-			priceId: "price_1TPiZxFxZOM1YYzWdmsyA0cX",
-			userId: user.id,
-		});
+		const { data: session } = await supabase.auth.getSession();
+		const res = await axios.post("/api/checkout/payment", {}, { headers: { Authorization: `Bearer ${session.session?.access_token}` } });
 
 		if (res.data.url) {
 			window.location.href = res.data.url;
